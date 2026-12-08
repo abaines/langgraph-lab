@@ -1,0 +1,19 @@
+{
+  "name": "langgraph-lab",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "remoteUser": "dev",
+  "mounts": [
+    // Keeps the Claude Code login across container rebuilds.
+    "source=langgraph-lab-claude-${devcontainerId},target=/home/dev/.claude,type=volume"
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "ms-python.python"
+      ]
+    }
+  }
+}
