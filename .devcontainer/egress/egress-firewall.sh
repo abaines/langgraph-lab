@@ -9,6 +9,8 @@
 # If any step fails, everything except loopback is blocked, DNS included.
 set -euo pipefail
 
+source /usr/local/lib/network-probe.sh
+
 allowed_hosts=(
     api.anthropic.com            # Claude Code and the Claude API
     platform.claude.com          # Claude Code login
@@ -69,12 +71,17 @@ for host in api.github.com "${allowed_hosts[@]}"; do
     for ip in "${ips[@]}"; do
         https_rules+=("--destination $ip --protocol tcp --dport 443")
     done
+    if [ "$host" = api.github.com ]; then
+        github_api_ip=${ips[0]}
+    fi
 done
 
 # Step 3: with those open, add GitHub's published address ranges.
+# api.github.com answers each DNS lookup with a different address,
+# so the request goes to the address step 2 allowed, not to a fresh lookup.
 set_rules "${dns_rules[@]}" "${https_rules[@]}"
 mapfile -t github_cidrs < <(
-    curl --fail --silent --show-error https://api.github.com/meta \
+    curl --fail --silent --show-error --resolve "api.github.com:443:$github_api_ip" https://api.github.com/meta \
         | python3 -c 'import json, sys; m = json.load(sys.stdin); print("\n".join(sorted({c for k in ("web", "api", "git") for c in m[k] if ":" not in c})))'
 )
 if [ "${#github_cidrs[@]}" -eq 0 ]; then
@@ -86,12 +93,14 @@ for cidr in "${github_cidrs[@]}"; do
 done
 set_rules "${dns_rules[@]}" "${https_rules[@]}"
 
-if curl --silent --max-time 5 https://example.com >/dev/null; then
-    echo "egress-firewall: example.com is reachable, so the rules aren't working" >&2
+outside=0
+check_outside || outside=$?
+if [ "$outside" -ne 0 ]; then
+    echo "egress-firewall: $probe_detail, so the rules aren't working" >&2
     exit 1
 fi
-if ! curl --fail --silent --max-time 5 https://api.github.com/zen >/dev/null; then
-    echo "egress-firewall: api.github.com is blocked, so the allowlist isn't working" >&2
+if ! check_allowlist; then
+    echo "egress-firewall: $probe_detail, so the allowlist isn't working" >&2
     exit 1
 fi
 echo "egress-firewall: on"

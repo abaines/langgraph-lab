@@ -10,5 +10,6 @@ RUN apt-get update \
         iptables \
     && rm -rf /var/lib/apt/lists/*
 
+COPY network-probe.sh /usr/local/lib/network-probe.sh
 COPY egress-firewall.sh /usr/local/bin/egress-firewall.sh
 RUN chmod 0755 /usr/local/bin/egress-firewall.sh

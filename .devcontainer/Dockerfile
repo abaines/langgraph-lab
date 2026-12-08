@@ -33,6 +33,8 @@ RUN useradd --create-home --uid 1000 --shell /bin/bash dev \
     && install --directory --owner dev --group dev /home/dev/.claude
 ENV CLAUDE_CONFIG_DIR=/home/dev/.claude
 
+# The same probes the egress container uses to check its own firewall.
+COPY egress/network-probe.sh /usr/local/lib/network-probe.sh
 COPY wait-for-egress-firewall.sh /usr/local/bin/wait-for-egress-firewall.sh
 RUN chmod 0755 /usr/local/bin/wait-for-egress-firewall.sh
 USER dev
