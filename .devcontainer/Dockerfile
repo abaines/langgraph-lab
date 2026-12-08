@@ -10,6 +10,11 @@ RUN apt-get update \
         git \
     && rm -rf /var/lib/apt/lists/*
 
+# Commits made here are the agent's, so they're attributed to its GitHub account,
+# with that account's no-reply address.
+RUN git config --system user.name "abaines-agent" \
+    && git config --system user.email "366246896+abaines-agent@users.noreply.github.com"
+
 # Claude Code's native Linux x64 binary, taken straight from its npm platform package,
 # pinned to one version and checked against the registry's SHA-512.
 # This skips the npm wrapper package, which needs Node 22 and runs an install script.
