@@ -1,6 +1,5 @@
 # The dev container where coding agents work on this repo.
-# It has the tools only: there's no egress firewall yet,
-# so run Claude Code here with its normal permission prompts.
+# Its network goes through the egress container's firewall (compose.yaml).
 FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
 
 RUN apt-get update \
@@ -25,10 +24,15 @@ RUN curl --fail --silent --show-error --location \
     && rm -rf /tmp/claude-code.tgz /tmp/package
 
 # Root owns the binary, so the version changes only here, not by self-update.
-ENV DISABLE_AUTOUPDATER=1
+# This also turns off telemetry and error reporting,
+# so the firewall doesn't need to allow their hosts.
+ENV CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
 
 # A non-root user, so the agent can't change the system it runs on.
 RUN useradd --create-home --uid 1000 --shell /bin/bash dev \
     && install --directory --owner dev --group dev /home/dev/.claude
 ENV CLAUDE_CONFIG_DIR=/home/dev/.claude
+
+COPY wait-for-egress-firewall.sh /usr/local/bin/wait-for-egress-firewall.sh
+RUN chmod 0755 /usr/local/bin/wait-for-egress-firewall.sh
 USER dev

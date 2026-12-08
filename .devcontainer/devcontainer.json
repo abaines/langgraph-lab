@@ -1,13 +1,12 @@
 {
   "name": "langgraph-lab",
-  "build": {
-    "dockerfile": "Dockerfile"
-  },
+  // Two containers: dev, where agents work, and egress, which holds dev's firewall.
+  "dockerComposeFile": "compose.yaml",
+  "service": "dev",
+  // Run compose.yaml's command, which checks the firewall, instead of VS Code's default.
+  "overrideCommand": false,
+  "workspaceFolder": "/workspaces/langgraph-lab",
   "remoteUser": "dev",
-  "mounts": [
-    // Keeps the Claude Code login across container rebuilds.
-    "source=langgraph-lab-claude-${devcontainerId},target=/home/dev/.claude,type=volume"
-  ],
   "customizations": {
     "vscode": {
       "extensions": [

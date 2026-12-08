@@ -1,0 +1,25 @@
+# The dev container, and the egress container that holds its firewall.
+# dev shares egress's network but has no NET_ADMIN,
+# so nothing running in dev, root included, can change the firewall.
+services:
+  egress:
+    build: egress
+    cap_add:
+      - NET_ADMIN
+    # Stays running even if the firewall setup fails (it then blocks everything):
+    # under podman, a container joining a stopped container's network gets an open one.
+    command: ["/bin/bash", "-c", "/usr/local/bin/egress-firewall.sh; exec sleep infinity"]
+
+  dev:
+    build: .
+    network_mode: service:egress
+    depends_on:
+      - egress
+    volumes:
+      - ..:/workspaces/langgraph-lab
+      # Keeps the Claude Code login across container rebuilds.
+      - claude-config:/home/dev/.claude
+    command: ["/bin/bash", "-c", "/usr/local/bin/wait-for-egress-firewall.sh && exec sleep infinity"]
+
+volumes:
+  claude-config:
