@@ -10,11 +10,6 @@ RUN apt-get update \
         git \
     && rm -rf /var/lib/apt/lists/*
 
-# Commits made here are the agent's, so they're attributed to its GitHub account,
-# with that account's no-reply address.
-RUN git config --system user.name "abaines-agent" \
-    && git config --system user.email "366246896+abaines-agent@users.noreply.github.com"
-
 # Claude Code's native Linux x64 binary, taken straight from its npm platform package,
 # pinned to one version and checked against the registry's SHA-512.
 # This skips the npm wrapper package, which needs Node 22 and runs an install script.
@@ -35,7 +30,7 @@ ENV CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
 
 # A non-root user, so the agent can't change the system it runs on.
 RUN useradd --create-home --uid 1000 --shell /bin/bash dev \
-    && install --directory --owner dev --group dev /home/dev/.claude
+    && install --directory --owner dev --group dev /home/dev/.claude /home/dev/.config
 ENV CLAUDE_CONFIG_DIR=/home/dev/.claude
 
 # The same probes the egress container uses to check its own firewall.
