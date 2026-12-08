@@ -12,7 +12,13 @@
       "extensions": [
         "anthropic.claude-code",
         "ms-python.python"
-      ]
+      ],
+      // Keeps VS Code's own GitHub sign-in out of the container.
+      // Otherwise git in a terminal, or anything that calls $GIT_ASKPASS, can get its token.
+      "settings": {
+        "git.terminalAuthentication": false,
+        "github.gitAuthentication": false
+      }
     }
   }
 }
