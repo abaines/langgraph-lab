@@ -1,0 +1,3 @@
+# LF everywhere, even in Windows clones:
+# the dev container's files run on Linux, where a CRLF breaks shell scripts.
+* text=auto eol=lf
