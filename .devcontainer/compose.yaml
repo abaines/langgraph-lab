@@ -22,11 +22,13 @@ services:
     volumes:
       # Keeps the Claude Code login across container rebuilds.
       - claude-config:/home/dev/.claude
-      # The agent's own config, set once by whoever runs this container,
-      # so the repo isn't tied to one person: its git identity and its gh login.
-      - agent-config:/home/dev/.config
+      # Which GitHub account commits and pushes from here: its git identity and its gh login.
+      # Whoever runs this container sets them once, so the repo doesn't say whose they are.
+      - git-config:/home/dev/.config/git
+      - gh-config:/home/dev/.config/gh
     command: ["/bin/bash", "-c", "/usr/local/bin/wait-for-egress-firewall.sh && exec sleep infinity"]
 
 volumes:
   claude-config:
-  agent-config:
+  git-config:
+  gh-config:

@@ -30,7 +30,8 @@ ENV CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
 
 # A non-root user, so the agent can't change the system it runs on.
 RUN useradd --create-home --uid 1000 --shell /bin/bash dev \
-    && install --directory --owner dev --group dev /home/dev/.claude /home/dev/.config
+    && install --directory --owner dev --group dev \
+        /home/dev/.claude /home/dev/.config /home/dev/.config/git /home/dev/.config/gh
 ENV CLAUDE_CONFIG_DIR=/home/dev/.claude
 
 # The same probes the egress container uses to check its own firewall.
