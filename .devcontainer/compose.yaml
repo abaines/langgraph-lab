@@ -15,8 +15,11 @@ services:
     network_mode: service:egress
     depends_on:
       - egress
+    # No workspace mount: this repo opens with "Clone Repository in Container Volume",
+    # which supplies the workspace, and a bind mount here breaks that flow
+    # (https://github.com/microsoft/vscode-remote-release/issues/5388).
+    # Never bind-mount a host folder: the agent could plant git hooks that run on the host.
     volumes:
-      - ..:/workspaces/langgraph-lab
       # Keeps the Claude Code login across container rebuilds.
       - claude-config:/home/dev/.claude
     command: ["/bin/bash", "-c", "/usr/local/bin/wait-for-egress-firewall.sh && exec sleep infinity"]
