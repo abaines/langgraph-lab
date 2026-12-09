@@ -24,7 +24,3 @@ Keep out of all of them:
 - names of companies as places the owner is applying to
 
 If a change seems to need any of these, leave it out and say so in the pull request.
-
-## The dev container
-
-- Don't change anything under `.devcontainer/` unless you're asked to.
