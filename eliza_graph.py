@@ -18,7 +18,9 @@ def build_graph(chatbot: Chat = eliza_chatbot, checkpointer=None):
 
     def eliza(state: MessagesState) -> dict:
         user_text = state["messages"][-1].content
-        reply = chatbot.respond(user_text) or FALLBACK_REPLY
+        # ELIZA echoes trailing punctuation into its reply ("a nap.?"), so strip it.
+        user_text = user_text.rstrip(".! \t\n")
+        reply = (chatbot.respond(user_text) if user_text else None) or FALLBACK_REPLY
         return {"messages": [AIMessage(content=reply)]}
 
     builder = StateGraph(MessagesState)

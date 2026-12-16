@@ -75,3 +75,20 @@ def test_default_graph_reply_is_one_of_elizas_choices():
         "Would it really help you to get a holiday?",
         "Are you sure you need a holiday?",
     }
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("I need a nap.", "Why do you need a nap?"),
+        ("I need a nap!", "Why do you need a nap?"),
+        ("I need a nap!!. ", "Why do you need a nap?"),
+    ],
+)
+def test_trailing_punctuation_is_stripped(graph, text, expected):
+    assert reply_to(graph, text) == expected
+
+
+@pytest.mark.parametrize("text", [".", "!", "...", "!!!", " . ! "])
+def test_punctuation_only_input_gets_fallback(graph, text):
+    assert reply_to(graph, text) == FALLBACK_REPLY
