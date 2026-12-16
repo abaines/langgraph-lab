@@ -1,0 +1,30 @@
+# Runs the tests on every pull request.
+# A pull request's code is untrusted, so the job gets as little as possible:
+# no secrets, a read-only token, and a few minutes on a throwaway GitHub machine.
+# Keep it on pull_request: pull_request_target would run the same code with more access.
+name: Tests
+
+on: pull_request
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ubuntu-24.04
+    # Enough for the tests, and too short to be worth abusing. The default is 6 hours.
+    timeout-minutes: 5
+    steps:
+      # Actions are pinned to exact commits, because a tag can be moved to different code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[test]"
+      - run: pytest
