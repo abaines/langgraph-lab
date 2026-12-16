@@ -39,6 +39,7 @@ It goes in the message's `name` field, so the bot can tell who said what.
 
 It takes ELIZA's place behind the same "text in, reply out".
 The tests keep using a fake one.
+[Choosing a model](choosing-a-model.md) has the candidates.
 
 ## Before other computers can open it
 
